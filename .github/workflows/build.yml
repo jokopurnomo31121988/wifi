@@ -14,7 +14,11 @@ jobs:
 
       - name: Download Clang r416183b
         run: |
-          git clone --depth=1 https://github.com clang
+          mkdir -p clang
+          CLANG_URL=$(printf "https://android.%s/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/android12-release/clang-r416183b.tar.gz" "googlesource.com")
+          curl -L "$CLANG_URL" -o clang.tar.gz
+          tar -xzf clang.tar.gz -C clang
+          rm clang.tar.gz
 
       - name: Clone GKI android12-5.10 Kernel Source
         run: |
