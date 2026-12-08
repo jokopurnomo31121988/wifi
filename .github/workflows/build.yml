@@ -1,0 +1,69 @@
+name: Build Garnet GKI WiFi Modules
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex git libssl-dev libelf-dev python3 zstd zip
+
+      - name: Download Clang r416183b
+        run: |
+          mkdir -p clang
+          curl -L "https://googlesource.com" -o clang.tar.gz
+          tar -xzf clang.tar.gz -C clang
+          rm clang.tar.gz
+
+      - name: Clone GKI android12-5.10 Kernel Source
+        run: |
+          git clone --depth=1 -b android12-5.10 https://googlesource.com kernel
+
+      - name: Configure and Build Modules
+        working-directory: kernel
+        run: |
+          export PATH="$GITHUB_WORKSPACE/clang/bin:$PATH"
+          export ARCH=arm64
+          export LLVM=1
+          export LLVM_IAS=1
+
+          # Samakan persis dengan vermagic: 5.10.168-gki-ge52039510bfa
+          sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 168/' Makefile
+          export LOCALVERSION="-gki-ge52039510bfa"
+
+          make gki_defconfig
+          ./scripts/config --set-val CONFIG_LOCALVERSION_AUTO n
+          ./scripts/config -e CONFIG_MODVERSIONS
+          ./scripts/config -m CONFIG_CFG80211
+          ./scripts/config -e CONFIG_CFG80211_WEXT
+          ./scripts/config -m CONFIG_MAC80211
+          ./scripts/config -e CONFIG_MAC80211_MESH
+          ./scripts/config -m CONFIG_MT7601U
+          ./scripts/config -m CONFIG_RT2X00
+          ./scripts/config -m CONFIG_RT2800USB
+          ./scripts/config -e CONFIG_RT2800USB_RT53XX
+          ./scripts/config -e CONFIG_RT2800USB_RT33XX
+          make olddefconfig
+
+          make -j$(nproc) modules_prepare
+          make -j$(nproc) M=net/wireless modules
+          make -j$(nproc) M=net/mac80211 modules
+          make -j$(nproc) M=drivers/net/wireless/mediatek/mt7601u modules
+          make -j$(nproc) M=drivers/net/wireless/ralink/rt2x00 modules
+
+      - name: Package Modules
+        run: |
+          mkdir -p out_modules
+          find kernel -name "*.ko" -exec cp {} out_modules/ \;
+          zip -j wifi-modules-garnet.zip out_modules/*
+
+      - name: Upload Modules Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: wifi-modules-garnet
+          path: wifi-modules-garnet.zip
+
