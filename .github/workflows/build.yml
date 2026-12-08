@@ -20,9 +20,10 @@ jobs:
           tar -xzf clang.tar.gz -C clang
           rm clang.tar.gz
 
-      - name: Clone GKI android12-5.10 Kernel Source
+      - name: Clone GKI android12-5.10-2023-05 Kernel Source
         run: |
           URL=$(printf "https://android.%s/kernel/common" "googlesource.com")
+          git clone --depth=1 -b android12-5.10-2023-05 "$URL" kernel || \
           git clone --depth=1 -b android12-5.10 "$URL" kernel
 
       - name: Configure and Build Modules
@@ -46,19 +47,23 @@ jobs:
           ./scripts/config -e CONFIG_CFG80211_WEXT
           ./scripts/config -m CONFIG_MAC80211
           ./scripts/config -e CONFIG_MAC80211_MESH
+          ./scripts/config -e CONFIG_WLAN
+          ./scripts/config -e CONFIG_WLAN_VENDOR_MEDIATEK
           ./scripts/config -m CONFIG_MT7601U
+          ./scripts/config -e CONFIG_WLAN_VENDOR_RALINK
           ./scripts/config -m CONFIG_RT2X00
           ./scripts/config -m CONFIG_RT2800USB
           ./scripts/config -e CONFIG_RT2800USB_RT53XX
           ./scripts/config -e CONFIG_RT2800USB_RT33XX
           make olddefconfig
 
-          make -j$(nproc) Image modules || make -j1 Image modules
+          make -j$(nproc) Image modules
 
       - name: Package Modules
         run: |
           mkdir -p out_modules
           find kernel -name "*.ko" -exec cp {} out_modules/ \;
+          $GITHUB_WORKSPACE/clang/bin/llvm-strip --strip-debug out_modules/*.ko
           zip -j wifi-modules-garnet.zip out_modules/*
 
       - name: Upload Modules Artifact
