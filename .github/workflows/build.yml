@@ -38,6 +38,7 @@ jobs:
           export LOCALVERSION="-gki-ge52039510bfa"
 
           make gki_defconfig
+          ./scripts/config -d CONFIG_LTO_CLANG_FULL -d CONFIG_LTO_CLANG_THIN -e CONFIG_LTO_NONE
           ./scripts/config -d CONFIG_DEBUG_INFO_BTF
           ./scripts/config --set-val CONFIG_LOCALVERSION_AUTO n
           ./scripts/config -e CONFIG_MODVERSIONS
