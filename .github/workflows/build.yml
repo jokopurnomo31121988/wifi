@@ -10,8 +10,7 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache cpio curl dwarves flex git libssl-dev libelf-dev python3 rsync zstd zip
-          sudo apt-get install -y bc bison build-essential ccache curl flex git libssl-dev libelf-dev python3 zstd zip
+          sudo apt-get install -y bc bison build-essential binutils-aarch64-linux-gnu ccache cpio curl dwarves flex git libssl-dev libelf-dev python3 rsync zstd zip
 
       - name: Download Clang r416183b
         run: |
@@ -31,6 +30,7 @@ jobs:
         run: |
           export PATH="$GITHUB_WORKSPACE/clang/bin:$PATH"
           export ARCH=arm64
+          export CROSS_COMPILE=aarch64-linux-gnu-
           export LLVM=1
           export LLVM_IAS=1
 
@@ -52,8 +52,8 @@ jobs:
           ./scripts/config -e CONFIG_RT2800USB_RT33XX
           make olddefconfig
 
-          make -j$(nproc) Image modules
-          
+          make -j$(nproc) Image modules || make -j1 Image modules
+
       - name: Package Modules
         run: |
           mkdir -p out_modules
