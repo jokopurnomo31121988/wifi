@@ -10,6 +10,7 @@ jobs:
       - name: Install Dependencies
         run: |
           sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache cpio curl dwarves flex git libssl-dev libelf-dev python3 rsync zstd zip
           sudo apt-get install -y bc bison build-essential ccache curl flex git libssl-dev libelf-dev python3 zstd zip
 
       - name: Download Clang r416183b
@@ -37,6 +38,7 @@ jobs:
           export LOCALVERSION="-gki-ge52039510bfa"
 
           make gki_defconfig
+          ./scripts/config -d CONFIG_DEBUG_INFO_BTF
           ./scripts/config --set-val CONFIG_LOCALVERSION_AUTO n
           ./scripts/config -e CONFIG_MODVERSIONS
           ./scripts/config -m CONFIG_CFG80211
