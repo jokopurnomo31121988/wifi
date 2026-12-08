@@ -14,14 +14,12 @@ jobs:
 
       - name: Download Clang r416183b
         run: |
-          mkdir -p clang
-          curl -L "https://googlesource.com" -o clang.tar.gz
-          tar -xzf clang.tar.gz -C clang
-          rm clang.tar.gz
+          git clone --depth=1 https://github.com clang
 
       - name: Clone GKI android12-5.10 Kernel Source
         run: |
-          git clone --depth=1 -b android12-5.10 https://googlesource.com kernel
+          URL=$(printf "https://android.%s/kernel/common" "googlesource.com")
+          git clone --depth=1 -b android12-5.10 "$URL" kernel
 
       - name: Configure and Build Modules
         working-directory: kernel
@@ -31,7 +29,6 @@ jobs:
           export LLVM=1
           export LLVM_IAS=1
 
-          # Samakan persis dengan vermagic: 5.10.168-gki-ge52039510bfa
           sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 168/' Makefile
           export LOCALVERSION="-gki-ge52039510bfa"
 
@@ -66,4 +63,3 @@ jobs:
         with:
           name: wifi-modules-garnet
           path: wifi-modules-garnet.zip
-
