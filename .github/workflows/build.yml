@@ -30,11 +30,9 @@ jobs:
         run: |
           cd kernel
           export PATH="$GITHUB_WORKSPACE/clang/bin:$PATH"
-          export ARCH=arm64
-          export LLVM=1
-          export LLVM_IAS=1
+          FLAGS="ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 LLVM_IAS=1"
 
-          make gki_defconfig
+          make $FLAGS gki_defconfig
           ./scripts/config -d CONFIG_LTO_CLANG_FULL -e CONFIG_LTO_CLANG_THIN -d CONFIG_LTO_NONE
           ./scripts/config -e CONFIG_CFI_CLANG
           ./scripts/config -d CONFIG_DEBUG_INFO_BTF
@@ -56,13 +54,13 @@ jobs:
           sed -i '1i #include <linux/firmware.h>\nstatic inline int my_firmware_request_cache(struct device *dev, const char *name) { const struct firmware *fw = NULL; int ret = request_firmware(&fw, name, dev); release_firmware(fw); return ret; }' drivers/net/wireless/mediatek/mt7601u/mcu.c
           export LOCALVERSION="-gki-ge52039510bfa"
 
-          make olddefconfig
-          make prepare
-          make modules_prepare
-          make -j$(nproc) M=net/wireless
-          make -j$(nproc) M=net/mac80211
-          make -j$(nproc) M=drivers/net/wireless/mediatek/mt7601u
-
+          make $FLAGS olddefconfig
+          make $FLAGS prepare
+          make $FLAGS modules_prepare
+          make $FLAGS -j$(nproc) M=net/wireless
+          make $FLAGS -j$(nproc) M=net/mac80211
+          make $FLAGS -j$(nproc) M=drivers/net/wireless/mediatek/mt7601u
+          
       - name: Package Modules
         run: |
           mkdir -p out_modules
