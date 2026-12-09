@@ -36,6 +36,7 @@ jobs:
           export LLVM_IAS=1
 
           sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 168/' Makefile
+          sed -i 's/struct usbdrv_wrap drvwrap;/u64 __kabi_pad; struct usbdrv_wrap drvwrap;/' include/linux/usb.h
           sed -i '1i #define firmware_request_cache my_firmware_request_cache' drivers/net/wireless/mediatek/mt7601u/mcu.c
           sed -i '1i #include <linux/firmware.h>\nstatic inline int my_firmware_request_cache(struct device *dev, const char *name) { const struct firmware *fw = NULL; int ret = request_firmware(&fw, name, dev); release_firmware(fw); return ret; }' drivers/net/wireless/mediatek/mt7601u/mcu.c
           export LOCALVERSION="-gki-ge52039510bfa"
