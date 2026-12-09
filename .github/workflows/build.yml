@@ -33,15 +33,13 @@ jobs:
           FLAGS="ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- LLVM=1 LLVM_IAS=1"
 
           make $FLAGS gki_defconfig
-          ./scripts/config -d CONFIG_LTO_CLANG_FULL -e CONFIG_LTO_CLANG_THIN -d CONFIG_LTO_NONE
-          ./scripts/config -e CONFIG_CFI_CLANG
+          ./scripts/config -d CONFIG_LTO_CLANG_FULL -d CONFIG_LTO_CLANG_THIN -e CONFIG_LTO_NONE
+          ./scripts/config -d CONFIG_CFI_CLANG
           ./scripts/config -d CONFIG_DEBUG_INFO_BTF
           ./scripts/config -d CONFIG_FTRACE -d CONFIG_TRACING -d CONFIG_BPF_EVENTS
           ./scripts/config -d CONFIG_KASAN -d CONFIG_KASAN_GENERIC -d CONFIG_KASAN_SW_TAGS -d CONFIG_KASAN_HW_TAGS
           ./scripts/config --set-val CONFIG_LOCALVERSION_AUTO n
           ./scripts/config -e CONFIG_MODVERSIONS
-          ./scripts/config -m CONFIG_CFG80211
-          ./scripts/config -e CONFIG_CFG80211_WEXT
           ./scripts/config -m CONFIG_MAC80211
           ./scripts/config -e CONFIG_MAC80211_MESH
           ./scripts/config -e CONFIG_WLAN
@@ -57,7 +55,6 @@ jobs:
           make $FLAGS olddefconfig
           make $FLAGS prepare
           make $FLAGS modules_prepare
-          make $FLAGS -j$(nproc) M=net/wireless
           make $FLAGS -j$(nproc) M=net/mac80211
           make $FLAGS -j$(nproc) M=drivers/net/wireless/mediatek/mt7601u
           
