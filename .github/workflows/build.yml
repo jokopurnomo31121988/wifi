@@ -28,6 +28,7 @@ jobs:
 
       - name: Configure and Build Modules
         run: |
+          cd kernel
           export PATH="$GITHUB_WORKSPACE/clang/bin:$PATH"
           export ARCH=arm64
           export LLVM=1
