@@ -40,11 +40,16 @@ jobs:
           ./scripts/config -d CONFIG_KASAN -d CONFIG_KASAN_GENERIC -d CONFIG_KASAN_SW_TAGS -d CONFIG_KASAN_HW_TAGS
           ./scripts/config --set-val CONFIG_LOCALVERSION_AUTO n
           ./scripts/config -e CONFIG_MODVERSIONS
+          ./scripts/config -e CONFIG_NETDEVICES
+          ./scripts/config -e CONFIG_WIRELESS
+          ./scripts/config -y CONFIG_CFG80211
+          ./scripts/config -d CONFIG_CFG80211_WEXT
           ./scripts/config -m CONFIG_MAC80211
           ./scripts/config -e CONFIG_MAC80211_MESH
           ./scripts/config -e CONFIG_WLAN
           ./scripts/config -e CONFIG_WLAN_VENDOR_MEDIATEK
           ./scripts/config -m CONFIG_MT7601U
+
 
           sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 168/' Makefile
           sed -i 's/struct usbdrv_wrap drvwrap;/u64 __kabi_pad; struct usbdrv_wrap drvwrap;/' include/linux/usb.h
