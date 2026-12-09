@@ -34,7 +34,7 @@ jobs:
 
           make $FLAGS gki_defconfig
           ./scripts/config -d CONFIG_LTO_CLANG_FULL -e CONFIG_LTO_CLANG_THIN -d CONFIG_LTO_NONE
-          ./scripts/config -e CONFIG_CFI_CLANG -e CONFIG_CFI_PERMISSIVE
+          ./scripts/config -e CONFIG_CFI_CLANG -d CONFIG_CFI_PERMISSIVE -d CONFIG_UBSAN
           ./scripts/config -d CONFIG_DEBUG_INFO_BTF
           ./scripts/config -d CONFIG_FTRACE -d CONFIG_TRACING -d CONFIG_BPF_EVENTS
           ./scripts/config -d CONFIG_KASAN -d CONFIG_KASAN_GENERIC -d CONFIG_KASAN_SW_TAGS -d CONFIG_KASAN_HW_TAGS
