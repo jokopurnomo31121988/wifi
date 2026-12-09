@@ -42,6 +42,7 @@ jobs:
           ./scripts/config -d CONFIG_LTO_CLANG_FULL -d CONFIG_LTO_CLANG_THIN -e CONFIG_LTO_NONE
           ./scripts/config -d CONFIG_DEBUG_INFO_BTF
           ./scripts/config -d CONFIG_FTRACE -d CONFIG_TRACING -d CONFIG_BPF_EVENTS
+          ./scripts/config -d CONFIG_KASAN -d CONFIG_KASAN_GENERIC -d CONFIG_KASAN_SW_TAGS -d CONFIG_KASAN_HW_TAGS
           ./scripts/config --set-val CONFIG_LOCALVERSION_AUTO n
           ./scripts/config -e CONFIG_MODVERSIONS
           ./scripts/config -m CONFIG_CFG80211
