@@ -36,7 +36,7 @@ jobs:
           export LLVM_IAS=1
 
           sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 168/' Makefile
-          sed -i 's/firmware_request_cache/request_firmware/g' drivers/net/wireless/mediatek/mt7601u/mcu.c
+          python3 -c 'import re; p="drivers/net/wireless/mediatek/mt7601u/mcu.c"; s=open(p).read(); open(p,"w").write(re.sub(r"firmware_request_cache\(([^,]+),\s*([^,]+),\s*([^)]+)\)", r"request_firmware(\1, \3, \2)", s))'
           export LOCALVERSION="-gki-ge52039510bfa"
 
           make gki_defconfig
