@@ -37,6 +37,7 @@ jobs:
 
           sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 168/' Makefile
           sed -i 's/struct usbdrv_wrap drvwrap;/u64 __kabi_pad; struct usbdrv_wrap drvwrap;/' include/linux/usb.h
+          python3 -c 'p="drivers/net/wireless/mediatek/mt7601u/usb.c"; s=open(p).read(); s=s.replace("module_usb_driver(mt7601u_driver);", "extern struct bus_type usb_bus_type;\nstatic int __init mt7601u_init(void) { int r = usb_register(&mt7601u_driver); if (!mt7601u_driver.drvwrap.driver.p) { mt7601u_driver.drvwrap.driver.name = \"mt7601u\"; mt7601u_driver.drvwrap.driver.bus = &usb_bus_type; mt7601u_driver.drvwrap.driver.owner = THIS_MODULE; return driver_register(&mt7601u_driver.drvwrap.driver); } return r; }\nstatic void __exit mt7601u_exit(void) { usb_deregister(&mt7601u_driver); }\nmodule_init(mt7601u_init);\nmodule_exit(mt7601u_exit);"); open(p,"w").write(s)'
           sed -i '1i #define firmware_request_cache my_firmware_request_cache' drivers/net/wireless/mediatek/mt7601u/mcu.c
           sed -i '1i #include <linux/firmware.h>\nstatic inline int my_firmware_request_cache(struct device *dev, const char *name) { const struct firmware *fw = NULL; int ret = request_firmware(&fw, name, dev); release_firmware(fw); return ret; }' drivers/net/wireless/mediatek/mt7601u/mcu.c
           export LOCALVERSION="-gki-ge52039510bfa"
