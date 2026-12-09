@@ -42,7 +42,7 @@ jobs:
           ./scripts/config -e CONFIG_MODVERSIONS
           ./scripts/config -e CONFIG_NETDEVICES
           ./scripts/config -e CONFIG_WIRELESS
-          ./scripts/config -y CONFIG_CFG80211
+          ./scripts/config -e CONFIG_CFG80211
           ./scripts/config -d CONFIG_CFG80211_WEXT
           ./scripts/config -m CONFIG_MAC80211
           ./scripts/config -e CONFIG_MAC80211_MESH
