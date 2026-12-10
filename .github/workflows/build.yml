@@ -50,9 +50,8 @@ jobs:
           ./scripts/config -e CONFIG_WLAN_VENDOR_MEDIATEK
           ./scripts/config -m CONFIG_MT7601U
 
-
           sed -i 's/^SUBLEVEL = .*/SUBLEVEL = 168/' Makefile
-          sed -i 's/struct usbdrv_wrap drvwrap;/u64 __kabi_pad; struct usbdrv_wrap drvwrap;/' include/linux/usb.h
+          sed -i 's/#ifdef CONFIG_ANDROID_KABI_RESERVE/#if 1/' include/linux/android_kabi.h
           sed -i '1i #define firmware_request_cache my_firmware_request_cache' drivers/net/wireless/mediatek/mt7601u/mcu.c
           sed -i '1i #include <linux/firmware.h>\nstatic inline int my_firmware_request_cache(struct device *dev, const char *name) { const struct firmware *fw = NULL; int ret = request_firmware(&fw, name, dev); release_firmware(fw); return ret; }' drivers/net/wireless/mediatek/mt7601u/mcu.c
           export LOCALVERSION="-gki-ge52039510bfa"
